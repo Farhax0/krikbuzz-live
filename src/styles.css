@@ -37,7 +37,7 @@ h1 span { color: var(--yellow); }
 .board-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .team { font: 600 1.05rem/1.1 var(--big); color: var(--board-soft); }
 .score { display: flex; align-items: baseline; gap: 12px; font-family: var(--big); font-variant-numeric: tabular-nums; }
-.score b { font-size: clamp(3.2rem, 15vw, 4.8rem); line-height: .95; }
+.score b { display: inline-block; font-size: clamp(3.2rem, 15vw, 4.8rem); line-height: .95; }
 .score i { font-style: normal; color: var(--yellow); margin: 0 .04em; }
 .score span { font-size: 1.6rem; font-weight: 600; }
 .score small { font-size: 1rem; color: var(--board-soft); }
@@ -140,3 +140,17 @@ dialog label { display: grid; gap: 4px; font-weight: 600; font-size: .92rem; }
   .off-phone { display: block; }
   .off-wide { display: none; }
 }
+
+/* Motion marks what just changed: the new ball, the score, the panel you opened. */
+@media (prefers-reduced-motion: no-preference) {
+  .feed > .ball { animation: arrive .35s cubic-bezier(.2, .8, .3, 1); }
+  .over li:last-child .chip { animation: land .3s cubic-bezier(.2, 1.4, .4, 1); }
+  .score b { animation: tick .3s ease-out; }
+  .panel { animation: show .18s ease-out; }
+  button, .link::before { transition: background-color .15s, border-color .15s, color .15s, transform .1s; }
+  button:active:not(:disabled) { transform: scale(.97); }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes land { from { opacity: 0; transform: scale(.4); } }
+@keyframes tick { from { opacity: .5; transform: translateY(-5px); } }
+@keyframes show { from { opacity: 0; } }

@@ -31,7 +31,7 @@ export function Scoreboard({ match, innings, last }) {
       <div className="board-main">
         <div>
           <p className="team">{now.battingTeam}</p>
-          <p className="score"><b>{now.runs}<i>/</i>{now.wickets}</b><span>{now.overs_text}<small> ov</small></span></p>
+          <p className="score"><b key={`${now.runs}/${now.wickets}`}>{now.runs}<i>/</i>{now.wickets}</b><span>{now.overs_text}<small> ov</small></span></p>
         </div>
         <dl className="rates">
           <div><dt>Run rate</dt><dd>{now.runRate.toFixed(2)}</dd></div>
