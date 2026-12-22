@@ -19,6 +19,7 @@ self.addEventListener('fetch', (event) => {
     }
     return res;
   };
+  if (event.request.mode === 'navigate' && url.pathname !== '/') return;
   if (event.request.mode === 'navigate') {
     event.respondWith(fetch(event.request).then(save).catch(() => caches.match('/')));
   } else {
