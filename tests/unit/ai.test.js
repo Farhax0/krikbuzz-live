@@ -71,6 +71,15 @@ test('commentary: swapped roles and claims about other balls are rejected', () =
   assert.equal(acceptLine('Velan defends solidly as Rane finds a tidy length.', dot), true);
 });
 
+test('commentary: the wrong kind of wicket or boundary is rejected', () => {
+  const base = { ...balls.find((b) => b.batRuns === 4), batter: 'Arnav Kelkar', nonStriker: 'Rohan Bhide', bowler: 'Vikram Anbu' };
+  assert.equal(acceptLine('Kelkar smashes a four into the stands.', base), false);
+  assert.equal(acceptLine('Kelkar drives it along the ground for four.', base), true);
+  const lbw = { ...base, runs: 0, batRuns: 0, isWicket: true, wicket: { kind: 'lbw', out: 'Arnav Kelkar', fielder: null, text: 'lbw b Vikram Anbu' } };
+  assert.equal(acceptLine('Kelkar is lbw to Anbu, the ball hitting the stumps.', lbw), false);
+  assert.equal(acceptLine('Anbu raps the pad and Kelkar is lbw!', lbw), true);
+});
+
 test('moderation: blocks abuse and disguises, allows cricket talk', () => {
   for (const t of ['you are an idiot', 'f u c k off', 'F.U.C.K', 'sh1t team', 'fuuuuck', 'chutiya umpire', 'i will kill you']) assert.equal(isAbusive(t), true, t);
   for (const t of ['What a shot!', 'Kelkar will kill the game here', 'smashed it for six', 'class innings', 'Scunthorpe fans here', 'beat the bat again', 'a hit over cover']) assert.equal(isAbusive(t), false, t);

@@ -40,6 +40,13 @@ const BOWLS = '(bowls?|bowled a|delivers?|sends? down|fires? in|strays?|overstep
 const BATS = '(hits?(?! the (?:stumps|pitch|deck))|smashes?|nudges?|drives?|cuts?|pulls?|sweeps?|flicks?|defends?|scoops?|launches?|pushes|punches|clips?|works|steers?|glances?|blocks?|swings?|plays?|scores?|takes? a (single|run))';
 const does = (name, verbs, text) => new RegExp(`\\b${surname(name)}(?:'s)?\\s+(?:\\w+ly\\s+)?${verbs}\\b`, 'i').test(text);
 
+// Words that belong to one kind of dismissal. A line may only use its own kind's words.
+const DISMISSAL = {
+  bowled: /\b(is bowled|bowled him|clean bowled|castled|stumps|timber)\b/i, caught: /\b(caught|catch|catches|holds on)\b/i,
+  lbw: /\b(lbw|leg before)\b/i, stumped: /\b(stumped|stumping|bails)\b/i, 'run out': /\brun[- ]?out\b/i,
+};
+const CLEARS_ROPE = /\b(stands|crowd|soar\w*|over the (rope|boundary)|sails?|out of the (park|ground))\b/i;
+
 /** Reject a line that adds a number, a player, a role or an event the ball didn't have. */
 export function acceptLine(line, b) {
   if (typeof line !== 'string') return false;
@@ -48,6 +55,9 @@ export function acceptLine(line, b) {
   if (!b.isWicket && /\b(out!|is out|dismissed|wicket falls|departs|has to go|timber)\b/i.test(text)) return false;
   if (b.batRuns !== 6 && /\b(six|maximum)\b/i.test(text)) return false;
   if (b.batRuns !== 4 && b.extras !== 4 && b.extras !== 5 && /\bfour\b/i.test(text)) return false;
+  if (b.isWicket && Object.entries(DISMISSAL).some(([kind, words]) => kind !== b.wicket.kind && words.test(text))) return false;
+  if (b.batRuns !== 6 && CLEARS_ROPE.test(text)) return false;
+  if (does(b.batter, 'keeps? it tight', text)) return false;
   if (BEYOND_THIS_BALL.test(text)) return false;
   if (does(b.batter, BOWLS, text) || does(b.nonStriker, BOWLS, text)) return false;
   if (does(b.bowler, BATS, text) || does(b.nonStriker, BATS, text)) return false;
@@ -58,7 +68,7 @@ export function acceptLine(line, b) {
 const SYSTEM = `You write live cricket commentary. For each ball write ONE vivid, varied sentence of 8 to 18 words.
 "batter" is batting and "bowler" is bowling. Never swap them.
 Each ball stands alone: never mention the score, earlier or later balls, sequences, milestones, records, speeds or other players.
-Use only the facts given. Do not invent a field position, a fielder or a number.
+Use only the facts given. Do not invent a field position, a fielder or a number. A four runs along the ground; only a six clears the rope. Describe only the kind of wicket given: an lbw hits the pad, not the stumps.
 Example: {"seq":7,"batter":"Rane","bowler":"Anbu","result":"4 runs off the bat"} -> "Rane leans into the drive and it races away off Anbu for four!"
 Reply with JSON only: {"lines":[{"seq":<seq>,"text":"..."}]}`;
 
