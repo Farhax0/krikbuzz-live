@@ -30,10 +30,17 @@ export function templateLine(b) {
   return choose(b, [`${bat} works it into the gap for ${run(b.batRuns)}.`, `Pushed away by ${bat}, and they take ${run(b.batRuns)}.`]);
 }
 
-const allowedNumbers = (b) => [b.runs, b.batRuns, b.extras, b.score.runs, b.score.wickets, b.over, b.score.overs, b.label,
-  ...(b.target ? [b.target, Math.max(0, b.target - b.score.runs)] : [])];
+// Only what this ball added. The running score is left out on purpose: letting it in would
+// also let "third dot in a row" through whenever a 3 happens to be in the score.
+const allowedNumbers = (b) => [b.runs, b.batRuns, b.extras];
 
-/** Reject a line that adds a number, a player, or an event the ball didn't have. */
+// One ball's data can't support any claim about the balls before or after it.
+const BEYOND_THIS_BALL = /\b(another|again|consecutive|successive|straight|in a row|back[- ]to[- ]back|yet more|still|partnership|momentum|streak|over ends|maiden|first|last|next)\b/i;
+const BOWLS = '(bowls?|bowled a|delivers?|sends? down|fires? in|strays?|oversteps?|concedes?)';
+const BATS = '(hits?(?! the (?:stumps|pitch|deck))|smashes?|nudges?|drives?|cuts?|pulls?|sweeps?|flicks?|defends?|scoops?|launches?|pushes|punches|clips?|works|steers?|glances?|blocks?|swings?|plays?|scores?|takes? a (single|run))';
+const does = (name, verbs, text) => new RegExp(`\\b${surname(name)}(?:'s)?\\s+(?:\\w+ly\\s+)?${verbs}\\b`, 'i').test(text);
+
+/** Reject a line that adds a number, a player, a role or an event the ball didn't have. */
 export function acceptLine(line, b) {
   if (typeof line !== 'string') return false;
   const text = line.trim();
@@ -41,19 +48,29 @@ export function acceptLine(line, b) {
   if (!b.isWicket && /\b(out!|is out|dismissed|wicket falls|departs|has to go|timber)\b/i.test(text)) return false;
   if (b.batRuns !== 6 && /\b(six|maximum)\b/i.test(text)) return false;
   if (b.batRuns !== 4 && b.extras !== 4 && b.extras !== 5 && /\bfour\b/i.test(text)) return false;
+  if (BEYOND_THIS_BALL.test(text)) return false;
+  if (does(b.batter, BOWLS, text) || does(b.nonStriker, BOWLS, text)) return false;
+  if (does(b.bowler, BATS, text) || does(b.nonStriker, BATS, text)) return false;
   const people = [b.batter, b.nonStriker, b.bowler, b.wicket?.fielder].filter(Boolean);
   return isGrounded(text, allowedNumbers(b), people);
 }
 
-const SYSTEM = `You write live cricket commentary. For each ball in the JSON input write ONE vivid sentence of at most 20 words.
-Use only facts in that ball's data. Never state a number that is not in it, never mention milestones, averages, records, speeds or other players, and never predict.
+const SYSTEM = `You write live cricket commentary. For each ball write ONE vivid, varied sentence of 8 to 18 words.
+"batter" is batting and "bowler" is bowling. Never swap them.
+Each ball stands alone: never mention the score, earlier or later balls, sequences, milestones, records, speeds or other players.
+Use only the facts given. Do not invent a field position, a fielder or a number.
+Example: {"seq":7,"batter":"Rane","bowler":"Anbu","result":"4 runs off the bat"} -> "Rane leans into the drive and it races away off Anbu for four!"
 Reply with JSON only: {"lines":[{"seq":<seq>,"text":"..."}]}`;
 
+const describe = (b) => (b.isWicket ? `WICKET: ${b.wicket.kind}${b.wicket.fielder ? `, fielder ${surname(b.wicket.fielder)}` : ''}`
+  : b.extraType ? `${b.extraType}, ${b.extras} extra${b.batRuns ? ` plus ${b.batRuns} off the bat` : ''}`
+    : b.runs ? `${b.runs} run${b.runs === 1 ? '' : 's'} off the bat` : 'no run');
+
 const lastRun = new Map();
-const GAP_MS = Number(process.env.COMMENTARY_GAP_MS ?? 4500); // batches calls to respect free-tier limits
+const GAP_MS = Number(process.env.COMMENTARY_GAP_MS ?? 9000); // batches calls to respect free-tier limits
 
 export async function writeCommentary(matchId, onLines) {
-  if (!llmStatus().available) return;
+  if (!llmStatus().provider) return;
   if (Date.now() - (lastRun.get(matchId) ?? 0) < GAP_MS) return;
   lastRun.set(matchId, Date.now());
   // Claiming rows keeps two instances from paying for the same ball.
@@ -65,12 +82,8 @@ export async function writeCommentary(matchId, onLines) {
        order by seq desc limit 6 for update skip locked)
      returning seq, data`, [matchId]);
   if (!rows.length) return;
-  const facts = rows.map(({ data: b }) => ({
-    seq: b.seq, over: b.label, batter: b.batter, bowler: b.bowler, runsOffBat: b.batRuns, extras: b.extras,
-    extraType: b.extraType, wicket: b.wicket && { kind: b.wicket.kind, fielder: b.wicket.fielder },
-    score: `${b.score.runs}/${b.score.wickets}`, target: b.target,
-  }));
-  const reply = await askJson(SYSTEM, JSON.stringify(facts), { maxTokens: 1200, timeoutMs: 9000 });
+  const facts = rows.map(({ data: b }) => ({ seq: b.seq, batter: surname(b.batter), bowler: surname(b.bowler), result: describe(b) }));
+  const reply = await askJson(SYSTEM, JSON.stringify(facts), { maxTokens: 1200, timeoutMs: 9000, light: true });
   const lines = [];
   for (const line of Array.isArray(reply?.lines) ? reply.lines : []) {
     const ball = rows.find((r) => r.seq === line?.seq)?.data;

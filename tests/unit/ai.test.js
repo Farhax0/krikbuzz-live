@@ -62,6 +62,15 @@ test('commentary: invented numbers, players and events are rejected', () => {
   assert.equal(acceptLine('Tight line, and the batter lets it go by.', dot), true);
 });
 
+test('commentary: swapped roles and claims about other balls are rejected', () => {
+  const dot = { ...balls.find((b) => b.runs === 0 && !b.isWicket), batter: 'Surya Velan', nonStriker: 'Pranav Iyengar', bowler: 'Devansh Rane' };
+  dot.score = { ...dot.score, runs: 83, wickets: 3 };
+  for (const line of ['Surya Velan bowls a dot, keeping it tight.', 'Velan delivers a third consecutive dot.', 'Another dot ball from Rane.',
+    'Rane hits it straight to the field.', 'No run, and the score stays on 83/3.']) assert.equal(acceptLine(line, dot), false, line);
+  assert.equal(acceptLine('Rane hits the pitch hard and Velan can only defend.', dot), true);
+  assert.equal(acceptLine('Velan defends solidly as Rane finds a tidy length.', dot), true);
+});
+
 test('moderation: blocks abuse and disguises, allows cricket talk', () => {
   for (const t of ['you are an idiot', 'f u c k off', 'F.U.C.K', 'sh1t team', 'fuuuuck', 'chutiya umpire', 'i will kill you']) assert.equal(isAbusive(t), true, t);
   for (const t of ['What a shot!', 'Kelkar will kill the game here', 'smashed it for six', 'class innings', 'Scunthorpe fans here', 'beat the bat again', 'a hit over cover']) assert.equal(isAbusive(t), false, t);

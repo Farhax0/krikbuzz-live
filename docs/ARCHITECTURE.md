@@ -29,7 +29,7 @@ The demo match keeps its last 6 games. Older balls are deleted, so `since=0` ret
 ## How the AI is stopped from inventing stats
 
 - **Ask the match.** The model never sees the statistics and never writes the answer. It chooses one of about 20 named queries and its arguments. The server validates that choice, runs the query on the stored balls and writes the sentence. The worst a bad model or prompt injection can do is choose the wrong true fact. Anything outside the list is refused.
-- **Commentary.** The model gets only that ball's data. Its line is dropped if it contains a number, player or event the ball doesn't have, and the template line stays.
+- **Commentary.** The model gets only that ball's data. Its line is dropped if it contains a number, player or event the ball doesn't have, swaps the batter and bowler, or says anything about other balls ("another", "in a row"), and the template line stays.
 - **Innings summary.** Facts are computed first. The model may rephrase each sentence, and each is checked against its own source.
 - **No model, no problem.** Every AI call has a timeout and a fallback, and none is on the path of a ball.
 
