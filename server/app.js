@@ -4,6 +4,7 @@ import { WebSocketServer } from 'ws';
 import { nextOver } from '../shared/cricket.js';
 import { answer } from './ask.js';
 import { login, requireAdmin, requireUser, signup, userFrom } from './auth.js';
+import { config } from './config.js';
 import { allowHit, init, query } from './db.js';
 import { TEAMS } from './engine.js';
 import { HttpError } from './errors.js';
@@ -16,6 +17,8 @@ import {
 import { moderate } from './moderation.js';
 import { subscribe, unsubscribe, vapidKeys } from './push.js';
 
+// Only the region part of the host, to check that the server runs beside its database.
+const databaseRegion = new URL(config.databaseUrl).hostname.match(/\b[a-z]{2}-[a-z]+-\d\b/)?.[0] ?? 'unknown';
 const clientIp = (req) => req.headers['x-real-ip'] ?? req.socket.remoteAddress ?? 'unknown';
 const seqParam = (value, fallback) => {
   if (value === undefined || value === null || value === '') return fallback;
@@ -61,7 +64,9 @@ api.use(async (_req, _res, next) => { await init(); next(); });
 
 api.get('/status', async (_req, res) => {
   await query('select 1');
-  res.json({ database: 'ok', llm: llmStatus().provider ?? 'none', bus: process.env.REDIS_URL ? 'redis' : 'postgres' });
+  const started = performance.now();
+  await query('select 1');
+  res.json({ database: 'ok', databaseMs: Math.round((performance.now() - started) * 10) / 10, databaseRegion, serverRegion: process.env.VERCEL_REGION ?? 'local', llm: llmStatus().provider ?? 'none', bus: process.env.REDIS_URL ? 'redis' : 'postgres' });
 });
 api.post('/auth/signup', async (req, res) => res.status(201).json(await signup(req.body)));
 api.post('/auth/login', async (req, res) => res.json(await login(req.body)));

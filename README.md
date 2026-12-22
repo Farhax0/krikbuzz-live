@@ -29,11 +29,11 @@ npm run test:load -- https://your-app.vercel.app 50 30
 
 ## Deploy to Vercel
 
-1. Import the repository. `vercel.json` already sets the build, routes and region (Singapore).
-2. Under Storage, add a Neon Postgres database in Singapore and connect it. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+1. Import the repository. `vercel.json` already sets the build, routes and region (US East).
+2. Under Storage, add a Neon Postgres database in the same region and connect it. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
 3. Add `ADMIN_EMAIL`, `ADMIN_PASSWORD` and an LLM key such as `GROQ_API_KEY`, then redeploy.
 
-`GET /api/status` shows which database, bus and LLM provider are in use.
+`GET /api/status` shows the database region and speed, the bus and the LLM provider in use.
 
 ## API
 
