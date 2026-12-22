@@ -126,6 +126,17 @@ test('a reconnecting fan gets every missed ball, in order, before live ones', as
   again.ws.close();
 });
 
+test('a fan gets every ball bowled after the socket opens', async () => {
+  const boss = (await call('POST', '/api/auth/login', { body: admin })).body;
+  const fan = connect('/ws?matchId=nets', B);
+  await fan.opened;
+  const { balls } = (await call('POST', '/api/matches/nets/simulate', { token: boss.token, body: { balls: 1 } })).body;
+  await until(() => fan.balls().some((b) => b.seq === balls[0].seq));
+  fan.ws.close();
+  const lost = connect('/ws?matchId=nope');
+  assert.equal(await new Promise((r) => lost.ws.on('close', r)), 4404);
+});
+
 test('the clock catches up after nobody was watching', async () => {
   const before = (await call('GET', '/api/matches/demo')).body.match.lastSeq;
   await sleep(1700);

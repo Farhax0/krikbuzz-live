@@ -70,6 +70,7 @@ function onBus(matchId, message) {
 }
 
 async function tick(room) {
+  if (!room.fans.size && Date.now() - room.openedAt > 10_000) return closeRoom(room);
   let wait = 500;
   try {
     const result = await advance(room.id);
@@ -86,7 +87,7 @@ async function tick(room) {
 async function openRoom(id) {
   let room = rooms.get(id);
   if (!room) {
-    room = { id, fans: new Set(), recent: [], cursor: 0, queue: Promise.resolve(), timer: null };
+    room = { id, fans: new Set(), recent: [], cursor: 0, queue: Promise.resolve(), timer: null, openedAt: Date.now() };
     rooms.set(id, room);
     room.ready = (async () => {
       await listen(onBus);
@@ -104,10 +105,20 @@ async function openRoom(id) {
 
 function leave(room, fan) {
   room.fans.delete(fan);
-  if (room.fans.size || rooms.get(room.id) !== room) return;
+  if (!room.fans.size) closeRoom(room);
+}
+
+function closeRoom(room) {
+  if (rooms.get(room.id) !== room) return;
   clearTimeout(room.timer);
   rooms.delete(room.id);
   if (!rooms.size) unlisten();
+}
+
+/** Get a match ready to serve. Run before accepting a socket, so "open" already means "live". */
+export async function prepare(matchId) {
+  await getMatch(matchId);
+  await openRoom(matchId);
 }
 
 export async function join(ws, matchId, since) {
@@ -117,7 +128,6 @@ export async function join(ws, matchId, since) {
   ws.on('error', () => ws.terminate());
   ws.on('close', () => early.forEach((undo) => undo()));
 
-  await getMatch(matchId);
   const room = await openRoom(matchId);
   if (!isOpen(ws)) {
     leave(room, fan);

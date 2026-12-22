@@ -9,7 +9,7 @@ import { allowHit, init, query } from './db.js';
 import { TEAMS } from './engine.js';
 import { HttpError } from './errors.js';
 import { announce, publishAdvance } from './events.js';
-import { isLive, join } from './hub.js';
+import { isLive, join, prepare } from './hub.js';
 import { llmStatus, rememberOidc } from './llm.js';
 import {
   advance, ballsSince, currentGameBalls, getMatch, leaderboard, myPredictions, predict, summaries,
@@ -163,18 +163,31 @@ export function useErrors() {
 export const server = http.createServer(app);
 const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 });
 
-server.on('upgrade', (req, socket, head) => {
+server.on('upgrade', async (req, socket, head) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname !== '/ws' && url.pathname !== '/api/ws') {
     socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
     return;
   }
   rememberOidc(req.headers['x-vercel-oidc-token']);
+  const matchId = url.searchParams.get('matchId') ?? 'demo';
+  const gone = () => socket.destroy();
+  socket.on('error', gone);
+  let since;
+  let failure;
+  try {
+    since = seqParam(url.searchParams.get('since'), null);
+    await init();
+    await prepare(matchId);
+  } catch (err) {
+    failure = err;
+  }
+  if (socket.destroyed) return;
+  socket.off('error', gone);
   wss.handleUpgrade(req, socket, head, async (ws) => {
     try {
-      const since = seqParam(url.searchParams.get('since'), null);
-      await init();
-      await join(ws, url.searchParams.get('matchId') ?? 'demo', since);
+      if (failure) throw failure;
+      await join(ws, matchId, since);
     } catch (err) {
       if (!err.status) console.error('socket failed:', err);
       ws.close(err.status ? 4000 + err.status : 1011, err.status ? err.message : 'server error');
