@@ -4,6 +4,8 @@
 2. Fans predict the runs in the next over for points on a live leaderboard, and talk in a rate-limited, moderated chat.
 3. AI writes the commentary and understands questions, but every number a fan sees comes from the stored balls, never from the model.
 
+**Live:** https://krikbuzz-live-pi.vercel.app
+
 **Stack:** React + Vite, Node + Express + `ws`, Postgres, optional Redis, any OpenAI-compatible LLM. It deploys to Vercel as one project.
 
 ## Run it
@@ -24,7 +26,7 @@ For frontend work, use `npm run dev`. Tables and the demo match are created on f
 createdb krikbuzz_test      # the contract tests WIPE this database
 npm run test:unit           # engine rules over 400 seeded matches, scoring, AI guardrails
 npm run test:contract       # the full API contract against two server instances
-npm run test:load -- https://your-app.vercel.app 50 30
+npm run test:load -- https://krikbuzz-live-pi.vercel.app 50 30
 ```
 
 ## Deploy to Vercel
