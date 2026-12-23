@@ -1,5 +1,5 @@
 // Caches the app shell so the page opens offline; the app itself keeps the last scorecard.
-const CACHE = 'krikbuzz-v1';
+const CACHE = 'krikbuzz-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/icon.svg', '/manifest.webmanifest'])).then(() => self.skipWaiting()));

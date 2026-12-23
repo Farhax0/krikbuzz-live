@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Run Rate Calculator: Current and Required Run Rate in Cricket</title>
+    <meta name="description" content="Free cricket run rate calculator. Enter runs and overs for the current run rate, or the target for the required run rate. Overs like 18.4 are handled correctly." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="{{SITE_URL}}/run-rate-calculator" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Krikbuzz Live" />
+    <meta property="og:title" content="Run Rate Calculator: Current and Required Run Rate in Cricket" />
+    <meta property="og:description" content="Free cricket run rate calculator. Enter runs and overs for the current run rate, or the target for the required run rate. Overs like 18.4 are handled correctly." />
+    <meta property="og:url" content="{{SITE_URL}}/run-rate-calculator" />
+    <meta property="og:image" content="{{SITE_URL}}/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Krikbuzz Live: every ball, live. Call the next over." />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0d3b2c" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Cricket run rate calculator",
+      "url": "{{SITE_URL}}/run-rate-calculator",
+      "applicationCategory": "SportsApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Krikbuzz Live",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Run rate calculator",
+          "item": "{{SITE_URL}}/run-rate-calculator"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="top slim"><div class="bar"><a class="brand" href="/">Krikbuzz <span>Live</span></a><a class="quiet" href="/">Watch live</a></div></header>
+    <main class="article">
+      <h1>Cricket run rate calculator</h1>
+      <p class="lead">Enter a score to get the current run rate. Add a target to see the required run rate for the chase.</p>
+      <form id="calculator" class="calculator" novalidate>
+        <label>Runs scored<input name="runs" inputmode="numeric" value="96" /></label>
+        <label>Overs bowled<input name="overs" inputmode="decimal" value="12.3" aria-describedby="overs-help" /></label>
+        <label>Target (optional)<input name="target" inputmode="numeric" value="171" /></label>
+        <label>Overs in the innings<input name="total" inputmode="numeric" value="20" /></label>
+        <p id="overs-help" class="hint">Write overs the cricket way: 12.3 means 12 overs and 3 balls.</p>
+        <output id="result" class="result" aria-live="polite">Current run rate 7.68. Needs 75 runs from 45 balls, a required run rate of 10.00.</output>
+      </form>
+      <h2>How to calculate run rate</h2>
+      <p>Run rate is the average number of runs scored in each over.</p>
+      <p class="formula">Run rate = runs scored ÷ overs bowled</p>
+      <p>The catch is part overs. An over has six balls, so 12.3 overs is 12 and a half overs, not 12.3. It is easiest to count balls:</p>
+      <p class="formula">Run rate = runs × 6 ÷ balls bowled</p>
+      <p>For 96 runs in 12.3 overs, that is 75 balls: 96 × 6 ÷ 75 = <b>7.68</b>. Dividing 96 by 12.3 gives 7.80, which is wrong.</p>
+      <h2>How to calculate required run rate</h2>
+      <p>The required run rate is how fast the chasing side must score from here to win.</p>
+      <p class="formula">Required run rate = runs needed × 6 ÷ balls left</p>
+      <p>A side on 96 after 12.3 overs, chasing 171 in 20 overs, needs 75 runs from 45 balls: 75 × 6 ÷ 45 = <b>10.00</b> an over.</p>
+      <h2>What the decimal means in overs</h2>
+      <div class="scroll"><table><thead><tr><th scope="col">Overs</th><th scope="col">Balls</th><th scope="col">Use in the sum</th></tr></thead><tbody>
+        <tr><th scope="row">18.1</th><td>109</td><td>18.167</td></tr><tr><th scope="row">18.2</th><td>110</td><td>18.333</td></tr><tr><th scope="row">18.3</th><td>111</td><td>18.5</td></tr><tr><th scope="row">18.4</th><td>112</td><td>18.667</td></tr><tr><th scope="row">18.5</th><td>113</td><td>18.833</td></tr></tbody></table></div>
+      <h2>Common questions</h2>
+      <h3>Do wides and no-balls count?</h3>
+      <p>The runs count, but the balls don't. A wide adds at least one run without using up a ball, so it pushes the run rate up.</p>
+      <h3>How is net run rate different?</h3>
+      <p>Net run rate compares teams across a tournament. It is the rate a team scores at, minus the rate scored against it. A side that is bowled out is treated as having faced its full quota of overs.</p>
+      <p class="next"><a class="button" href="/">Watch a live run chase</a></p>
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="More from Krikbuzz Live">
+        <a href="/">Live match</a>
+        <a href="/run-rate-calculator">Run rate calculator</a>
+        <a href="/how-to-play">How to play</a>
+        <a href="/cricket-scoring-terms">Scoring terms</a>
+      </nav>
+      <p>Krikbuzz Live is an independent project. Its matches are simulated and its teams and players are invented. It is not connected to Cricbuzz or any cricket board.</p>
+    </footer>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

@@ -51,7 +51,7 @@ app.disable('x-powered-by');
 app.set('etag', false);
 app.use((req, res, next) => {
   rememberOidc(req.headers['x-vercel-oidc-token']);
-  if (req.path.startsWith('/api')) res.set('cache-control', 'no-store');
+  if (req.path.startsWith('/api')) res.set({ 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
   res.set('x-content-type-options', 'nosniff');
   next();
 });

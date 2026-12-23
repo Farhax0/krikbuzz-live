@@ -35,6 +35,8 @@ npm run test:load -- https://krikbuzz-live-pi.vercel.app 50 30
 2. Under Storage, add a Neon Postgres database in the same region and connect it. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
 3. Add `ADMIN_EMAIL`, `ADMIN_PASSWORD` and an LLM key such as `GROQ_API_KEY`, then redeploy.
 
+On a custom domain, also set `SITE_URL` (such as `https://example.com`). Canonical links, share previews, `robots.txt` and `sitemap.xml` are built from it.
+
 `GET /api/status` shows the database region and speed, the bus and the LLM provider in use.
 
 ## API

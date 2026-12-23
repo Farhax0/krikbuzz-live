@@ -3,16 +3,78 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Krikbuzz Live</title>
-    <meta name="description" content="Ball-by-ball cricket with live commentary, over predictions, fan chat and answers from the match data." />
+    <title>Krikbuzz Live: T20 Cricket Simulator and Over Prediction Game</title>
+    <meta name="description" content="Watch a simulated T20 that never stops, ball by ball. Predict the runs in the next over, climb the leaderboard, chat with fans and ask the match anything." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="{{SITE_URL}}/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Krikbuzz Live" />
+    <meta property="og:title" content="Krikbuzz Live: T20 Cricket Simulator and Over Prediction Game" />
+    <meta property="og:description" content="Watch a simulated T20 that never stops, ball by ball. Predict the runs in the next over, climb the leaderboard, chat with fans and ask the match anything." />
+    <meta property="og:url" content="{{SITE_URL}}/" />
+    <meta property="og:image" content="{{SITE_URL}}/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Krikbuzz Live: every ball, live. Call the next over." />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0d3b2c" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{SITE_URL}}/#site",
+      "name": "Krikbuzz Live",
+      "url": "{{SITE_URL}}/",
+      "inLanguage": "en-IN"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Krikbuzz Live",
+      "url": "{{SITE_URL}}/",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "description": "A simulated T20 cricket match that never stops, with ball-by-ball commentary, an over prediction game, fan chat and questions answered from the match data.",
+      "image": "{{SITE_URL}}/og.png",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      }
+    }
+  ]
+}
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>Krikbuzz Live needs JavaScript to show the live score.</noscript>
+    <noscript><p class="noscript">Turn on JavaScript to see the live score.</p></noscript>
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">A T20 cricket match that never stops</h2>
+      <p>Krikbuzz Live simulates a full T20 match, one ball every few seconds, all day. When one match ends, the next begins. Everyone watching sees the same ball at the same moment.</p>
+      <div class="about-grid">
+        <div><h3>Follow every ball</h3><p>A live scoreboard, ball-by-ball commentary and a full scorecard with strike rates, economy and the fall of wickets.</p></div>
+        <div><h3>Predict the next over</h3><p>Say how many runs the next over will bring: <span class="nowrap">0–5</span>, <span class="nowrap">6–10</span> or 11+. The right range earns 10 points. <a href="/how-to-play">See how to play</a>.</p></div>
+        <div><h3>Ask the match</h3><p>Ask who the top scorer is or how many runs are needed. Answers come from the balls actually bowled.</p></div>
+        <div><h3>Work out a run rate</h3><p>Use the <a href="/run-rate-calculator">run rate calculator</a> for your own match, or look up any <a href="/cricket-scoring-terms">scoring term</a>.</p></div>
+      </div>
+    </section>
+    <footer class="site-footer">
+      <nav aria-label="More from Krikbuzz Live">
+        <a href="/">Live match</a>
+        <a href="/run-rate-calculator">Run rate calculator</a>
+        <a href="/how-to-play">How to play</a>
+        <a href="/cricket-scoring-terms">Scoring terms</a>
+      </nav>
+      <p>Krikbuzz Live is an independent project. Its matches are simulated and its teams and players are invented. It is not connected to Cricbuzz or any cricket board.</p>
+    </footer>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

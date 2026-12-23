@@ -7,7 +7,7 @@ import { init } from './db.js';
 
 const dist = path.resolve(import.meta.dirname, '../dist');
 app.use(express.static(dist));
-app.get('/{*path}', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+app.use((_req, res) => res.status(404).sendFile(path.join(dist, '404.html')));
 useErrors();
 await init();
 server.listen(config.port, () => console.log(`Krikbuzz Live on http://localhost:${config.port}`));
